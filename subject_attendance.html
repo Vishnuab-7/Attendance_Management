@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Attendance - By Subject</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: #f8f9fa;
+      margin: 0;
+      color: #333;
+    }
+
+    header {
+      background: linear-gradient(90deg, #0078d7, #0094ff);
+      color: white;
+      padding: 1rem 2rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    section {
+      background: white;
+      margin: 1rem;
+      padding: 1rem 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    select, button {
+      padding: 0.5rem;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background: #0078d7;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #005fa3;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      margin-top: 1rem;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+    }
+
+    th {
+      background: #0078d7;
+      color: white;
+    }
+
+    .progress {
+      width: 100%;
+      background: #eee;
+      border-radius: 8px;
+      overflow: hidden;
+      height: 22px;
+    }
+
+    .progress .bar {
+      height: 100%;
+      background: #28a745;
+      text-align: center;
+      color: white;
+      font-weight: bold;
+      line-height: 22px;
+      transition: width 0.5s ease;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📘 Attendance by Subject</h1>
+    <p class="subtitle">Analyze total attendance per subject</p>
+  </header>
+
+  <section class="controls">
+    <label>Semester:
+      <select id="semesterSelect">
+        <option>I</option>
+        <option>II</option>
+        <option>III</option>
+        <option>IV</option>
+        <option>V</option>
+        <option>VI</option>
+        <option>VII</option>
+        <option>VIII</option>
+      </select>
+    </label>
+
+    <label>Year:
+      <select id="yearSelect"></select>
+    </label>
+
+    <button id="loadDataBtn">🔍 View Attendance</button>
+  </section>
+
+  <section class="attendance-summary">
+    <h2>Subject-wise Attendance Summary</h2>
+    <table id="subjectTable">
+      <thead>
+        <tr>
+          <th>Subject Code</th>
+          <th>Subject Name</th>
+          <th>Present</th>
+          <th>Absent</th>
+          <th>Total Classes</th>
+          <th>Attendance %</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="overall">
+    <h2>🎯 Overall Attendance Performance</h2>
+    <div class="progress">
+      <div id="overallBar" class="bar">0%</div>
+    </div>
+  </section>
+
+  <section class="controls">
+    <button id="exportCSV">⬇ Export CSV</button>
+    <button id="printReport">🖨 Print</button>
+  </section>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const subjectTable = document.querySelector("#subjectTable tbody");
+      const overallBar = document.getElementById("overallBar");
+      const yearSelect = document.getElementById("yearSelect");
+
+      // Populate year dropdown
+      const currentYear = new Date().getFullYear();
+      for (let y = currentYear - 1; y <= currentYear + 1; y++) {
+        const opt = document.createElement("option");
+        opt.value = y;
+        opt.textContent = y;
+        if (y === currentYear) opt.selected = true;
+        yearSelect.appendChild(opt);
+      }
+
+      const subjects = [
+        { code: "CST301", name: "Formal Languages & Automata Theory" },
+        { code: "CST303", name: "Microprocessor & Microcontrollers" },
+        { code: "CST305", name: "System Software" },
+        { code: "CST307", name: "Management of Software Systems" },
+        { code: "CST309", name: "Disaster Management" },
+        { code: "CSL331", name: "System Software Lab" },
+        { code: "CSL333", name: "Microprocessor Lab" }
+      ];
+
+      document.getElementById("loadDataBtn").addEventListener("click", generateSubjectData);
+
+      function generateSubjectData() {
+        subjectTable.innerHTML = "";
+
+        let totalAll = 0;
+        let presentAll = 0;
+
+        subjects.forEach(sub => {
+          // Random demo data
+          const total = 20 + Math.floor(Math.random() * 20);
+          const present = Math.floor(total * (70 + Math.random() * 25) / 100);
+          const absent = total - present;
+          const pct = Math.round((present / total) * 100);
+
+          totalAll += total;
+          presentAll += present;
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${sub.code}</td>
+            <td>${sub.name}</td>
+            <td>${present}</td>
+            <td>${absent}</td>
+            <td>${total}</td>
+            <td>${pct}%</td>
+          `;
+          subjectTable.appendChild(tr);
+        });
+
+        const overallPct = Math.round((presentAll / totalAll) * 100);
+        overallBar.style.width = overallPct + "%";
+        overallBar.textContent = overallPct + "%";
+      }
+
+      document.getElementById("exportCSV").addEventListener("click", () => {
+        const rows = [];
+        document.querySelectorAll("#subjectTable tr").forEach(tr => {
+          const cols = Array.from(tr.children).map(td => td.innerText);
+          rows.push(cols.join(","));
+        });
+        const blob = new Blob([rows.join("\n")], { type: "text/csv" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "attendance_by_subject.csv";
+        a.click();
+      });
+
+      document.getElementById("printReport").addEventListener("click", () => window.print());
+
+      // Auto-load once
+      generateSubjectData();
+    });
+  </script>
+</body>
+</html>

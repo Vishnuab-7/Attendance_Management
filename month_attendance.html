@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Attendance - By Month</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: #f8f9fa;
+      margin: 0;
+      color: #333;
+    }
+
+    header {
+      background: linear-gradient(90deg, #0078d7, #0094ff);
+      color: white;
+      padding: 1rem 2rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    section {
+      background: white;
+      margin: 1rem;
+      padding: 1rem 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .selectors {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    select, button {
+      padding: 0.5rem;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background: #0078d7;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #005fa3;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+    }
+
+    th {
+      background: #0078d7;
+      color: white;
+    }
+
+    .progress {
+      width: 100%;
+      background: #eee;
+      border-radius: 8px;
+      overflow: hidden;
+      height: 22px;
+    }
+
+    .progress .bar {
+      height: 100%;
+      background: #28a745;
+      text-align: center;
+      color: white;
+      font-weight: bold;
+      line-height: 22px;
+      transition: width 0.5s ease;
+    }
+
+    .status-present { color: green; font-weight: bold; }
+    .status-absent { color: red; font-weight: bold; }
+    .status-leave { color: orange; font-weight: bold; }
+    .status-holiday { color: gray; font-weight: bold; }
+
+    .controls {
+      text-align: center;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📅 Attendance by Month</h1>
+    <p class="subtitle">View attendance for a specific month</p>
+  </header>
+
+  <section class="selectors">
+    <label>Year:
+      <select id="yearSelect"></select>
+    </label>
+
+    <label>Month:
+      <select id="monthSelect"></select>
+    </label>
+
+    <button id="loadDataBtn">🔍 View Attendance</button>
+  </section>
+
+  <section class="attendance">
+    <h2>Attendance Table</h2>
+    <table id="attendanceTable">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>P1</th>
+          <th>P2</th>
+          <th>P3</th>
+          <th>P4</th>
+          <th>P5</th>
+          <th>P6</th>
+          <th>P7</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="analysis">
+    <h2>📊 Monthly Attendance Summary</h2>
+    <div class="progress">
+      <div id="monthBar" class="bar">0%</div>
+    </div>
+  </section>
+
+  <section class="subject-summary">
+    <h2>Subject-wise Summary</h2>
+    <table id="subjectTable">
+      <thead>
+        <tr><th>Subject</th><th>Present/Total</th><th>%</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="controls">
+    <button id="exportMonthCSV">⬇ Export CSV</button>
+    <button id="printReport">🖨 Print</button>
+  </section>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const yearSelect = document.getElementById("yearSelect");
+      const monthSelect = document.getElementById("monthSelect");
+      const tableBody = document.querySelector("#attendanceTable tbody");
+      const monthBar = document.getElementById("monthBar");
+      const subjectTableBody = document.querySelector("#subjectTable tbody");
+
+      // Subjects list (example)
+      const subjects = [
+        "CST301 - Formal Languages",
+        "CST303 - Microprocessors",
+        "CST305 - System Software",
+        "CST307 - Management of Software Systems",
+        "CST309 - Disaster Management",
+        "CSL331 - System Software Lab",
+        "CSL333 - Microprocessor Lab"
+      ];
+
+      // Fill dropdowns
+      const currentYear = new Date().getFullYear();
+      for (let y = currentYear - 1; y <= currentYear + 1; y++) {
+        const opt = document.createElement("option");
+        opt.value = y;
+        opt.textContent = y;
+        if (y === currentYear) opt.selected = true;
+        yearSelect.appendChild(opt);
+      }
+
+      const months = [
+        "January","February","March","April","May","June",
+        "July","August","September","October","November","December"
+      ];
+      months.forEach((m, i) => {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = m;
+        if (i === new Date().getMonth()) opt.selected = true;
+        monthSelect.appendChild(opt);
+      });
+
+      document.getElementById("loadDataBtn").addEventListener("click", () => {
+        const year = parseInt(yearSelect.value);
+        const month = parseInt(monthSelect.value);
+        loadMonthAttendance(year, month);
+      });
+
+      function loadMonthAttendance(year, month) {
+        tableBody.innerHTML = "";
+        subjectTableBody.innerHTML = "";
+
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const attendanceData = {};
+
+        // Generate random demo data
+        for (let d = 1; d <= daysInMonth; d++) {
+          const key = `${year}-${month + 1}-${d}`;
+          attendanceData[key] = {};
+          for (let p = 1; p <= 7; p++) {
+            const statuses = ["present", "absent", "leave", "holiday"];
+            attendanceData[key][`p${p}`] = statuses[Math.floor(Math.random() * statuses.length)];
+          }
+        }
+
+        // Render attendance table
+        for (let d = 1; d <= daysInMonth; d++) {
+          const tr = document.createElement("tr");
+          const dateCell = document.createElement("td");
+          const date = new Date(year, month, d);
+          dateCell.textContent = date.toDateString().slice(0, 10);
+          tr.appendChild(dateCell);
+
+          for (let p = 1; p <= 7; p++) {
+            const td = document.createElement("td");
+            const status = attendanceData[`${year}-${month + 1}-${d}`][`p${p}`];
+            td.innerHTML = `<span class="cell-status status-${status}">${status}</span>`;
+            tr.appendChild(td);
+          }
+          tableBody.appendChild(tr);
+        }
+
+        // Calculate monthly attendance %
+        let total = 0, present = 0;
+        Object.values(attendanceData).forEach(day => {
+          Object.values(day).forEach(status => {
+            if (status !== "holiday") total++;
+            if (status === "present") present++;
+          });
+        });
+
+        const pct = total ? Math.round((present / total) * 100) : 0;
+        monthBar.style.width = pct + "%";
+        monthBar.textContent = pct + "%";
+
+        // Subject-wise summary (mocked)
+        subjects.forEach(sub => {
+          const totalCls = 20 + Math.floor(Math.random() * 10);
+          const pres = Math.floor(totalCls * (pct / 100));
+          const row = document.createElement("tr");
+          row.innerHTML = `<td>${sub}</td><td>${pres}/${totalCls}</td><td>${pct}%</td>`;
+          subjectTableBody.appendChild(row);
+        });
+      }
+
+      // Export as CSV
+      document.getElementById("exportMonthCSV").addEventListener("click", () => {
+        const rows = [];
+        document.querySelectorAll("table").forEach(table => {
+          table.querySelectorAll("tr").forEach(tr => {
+            const cols = Array.from(tr.children).map(td => td.innerText);
+            rows.push(cols.join(","));
+          });
+          rows.push("");
+        });
+        const blob = new Blob([rows.join("\n")], { type: "text/csv" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "attendance_month.csv";
+        a.click();
+      });
+
+      // Print report
+      document.getElementById("printReport").addEventListener("click", () => window.print());
+
+      // Load current month by default
+      loadMonthAttendance(currentYear, new Date().getMonth());
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Attendance • ETLab Demo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <div class="brand">etlab</div>
+      <nav>
+        <a class="active">Dashboard</a>
+        <a href="month_attendance.html">Attendance</a>
+        <a href="results.html">Results</a>
+        <a href="Assignment.html">Assignments</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="header">
+        <div class="college">College of Engineering Perunon</div>
+        <div class="user-info">
+          <div class="student-name">View Attendance of <strong>VISHNU A B</strong></div>
+          <div class="actions">
+            <button id="printReport">Print Subject Report</button>
+            <button id="exportMonthCSV">Export Month CSV</button>
+            <button id="exportSubjectCSV">Export Subject CSV</button>
+            <button id="resetBtn">Reset Data</button>
+          </div>
+        </div>
+      </header>
+
+     <section class="tabs">
+  <div class="tab active">Attendance</div>
+  <a href="month_attendance.html" class="tab">Attendance By Month</a>
+  <a href="subject_attendance.html" class="tab">Attendance By Subject</a>
+</section>
+
+
+      <section class="controls">
+        <div class="left-controls">
+          <label>Semester
+            <select id="semesterSelect">
+              <option>Ist Semester</option>
+              <option>IInd Semester</option>
+              <option>IIIrd Semester</option>
+              <option>IVth Semester</option>
+              <option>Vth Semester</option>
+              <option>VIth Semester</option>
+              <option>VIIth Semester</option>
+              <option>VIIIth Semester</option>
+            </select>
+          </label>
+
+          <label>Month
+            <select id="monthSelect"></select>
+          </label>
+
+          <label>Year
+            <select id="yearSelect"></select>
+          </label>
+
+          <label>Semester Start
+            <select id="semStart"></select>
+          </label>
+
+          <label>Semester End
+            <select id="semEnd"></select>
+          </label>
+        </div>
+
+        <div class="legend">
+          <span class="legend-title">Legend:</span>
+          <div class="legend-row">
+            <span class="chip present">Present</span>
+            <span class="chip absent">Absent</span>
+            <span class="chip leave">Leave</span>
+            <span class="chip na">N/A</span>
+            <span class="chip holiday">Holiday</span>
+            <span class="chip dutyleave">DutyLeave</span>
+            <span class="chip onduty">On Duty</span>
+            <span class="chip suspension">Suspension</span>
+            <span class="chip specialleave">Special Leave</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="config card">
+        <h3>Subjects & Period assignment</h3>
+        <div class="subject-row">
+          <input id="subjectsInput" placeholder="Comma separated: CST301 - Formal..., CST305 - System Software, ..." />
+          <button id="saveSubjects">Save Subjects</button>
+        </div>
+
+        <div class="period-assign">
+          <p>Assign subject to Period 1..7 (applies across semester)</p>
+          <div class="period-controls">
+            <label>Period 1<select id="period1"></select></label>
+            <label>Period 2<select id="period2"></select></label>
+            <label>Period 3<select id="period3"></select></label>
+            <label>Period 4<select id="period4"></select></label>
+            <label>Period 5<select id="period5"></select></label>
+            <label>Period 6<select id="period6"></select></label>
+            <label>Period 7<select id="period7"></select></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="attendance card">
+        <table id="attendanceTable">
+          <thead>
+            <tr>
+              <th class="date-col">Date</th>
+              <th>Period 1</th>
+              <th>Period 2</th>
+              <th>Period 3</th>
+              <th>Period 4</th>
+              <th>Period 5</th>
+              <th>Period 6</th>
+              <th>Period 7</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <div class="analysis-and-subjects">
+          <div class="analysis card">
+            <h4>Attendance Analysis</h4>
+            <div class="stat">
+              <div class="stat-label">% For the month</div>
+              <div class="progress">
+                <div id="monthPct" class="progress-bar">0%</div>
+              </div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">% For the whole semester</div>
+              <div class="progress">
+                <div id="semesterPct" class="progress-bar">0%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subject-summary card">
+            <h4>Attendance By Subject (Semester)</h4>
+            <table id="subjectTable">
+              <thead><tr><th>Subject</th><th>Present/Total</th><th>%</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <small>Demo • Data saved in your browser (localStorage) • Click a cell to cycle statuses</small>
+      </footer>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ETLab • Student Results</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Basic reuse of ETLab theme */
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      color: #333;
+    }
+    header {
+      background: linear-gradient(90deg, #0a4c9a, #0073e6);
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .college { font-size: 1.2rem; font-weight: 600; }
+    .student-name { font-size: 1rem; }
+    .container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 1rem;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    h2, h3 { margin-top: 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    th, td {
+      padding: 0.75rem;
+      text-align: center;
+      border-bottom: 1px solid #eee;
+    }
+    th {
+      background: #e9f2ff;
+      cursor: pointer;
+    }
+    tr:hover { background: #f7faff; }
+    .btn {
+      background: #0073e6;
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 6px;
+      margin: 0.3rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .btn:hover { background: #005bb5; }
+    .stats {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 1.2rem;
+    }
+    .stat-box {
+      background: #eaf3ff;
+      padding: 1rem 2rem;
+      border-radius: 10px;
+      text-align: center;
+      min-width: 150px;
+    }
+    .grade-A { color: #2e8b57; font-weight: 600; }
+    .grade-B { color: #3498db; font-weight: 600; }
+    .grade-C { color: #f39c12; font-weight: 600; }
+    .grade-F { color: #e74c3c; font-weight: 600; }
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background: #f0f4f9;
+      color: #555;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="college">College of Engineering Perunon</div>
+    <div class="student-name">Results for <strong>VISHNU A B</strong></div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>Semester Results</h2>
+      <p>Select semester to view:</p>
+      <select id="semesterSelect" class="btn">
+        <option value="5">Vth Semester</option>
+        <option value="6">VIth Semester</option>
+        <option value="7">VIIth Semester</option>
+      </select>
+      <button class="btn" id="exportCSV">Export CSV</button>
+      <button class="btn" id="printResult">Print</button>
+
+      <table id="resultsTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)">Code</th>
+            <th onclick="sortTable(1)">Subject Name</th>
+            <th onclick="sortTable(2)">Internal</th>
+            <th onclick="sortTable(3)">External</th>
+            <th onclick="sortTable(4)">Total</th>
+            <th onclick="sortTable(5)">Grade</th>
+            <th>Credits</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div class="stats">
+        <div class="stat-box">
+          <div><strong>Total Marks</strong></div>
+          <div id="totalMarks">0</div>
+        </div>
+        <div class="stat-box">
+          <div><strong>Average</strong></div>
+          <div id="avgMarks">0%</div>
+        </div>
+        <div class="stat-box">
+          <div><strong>SGPA</strong></div>
+          <div id="sgpa">0.00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Demo • Student Result Viewer • Data is local (no backend)</footer>
+
+  <script>
+    // Example result dataset (you can replace this dynamically)
+    const resultsData = {
+      5: [
+        { code: "CST301", name: "Formal Languages & Automata Theory", internal: 45, external: 42, credit: 3 },
+        { code: "CST302", name: "Microprocessors and Microcontrollers", internal: 40, external: 38, credit: 3 },
+        { code: "CST303", name: "Computer Networks", internal: 44, external: 40, credit: 3 },
+        { code: "CST304", name: "System Software", internal: 43, external: 39, credit: 3 },
+        { code: "CST305", name: "Software Engineering", internal: 42, external: 37, credit: 3 },
+      ],
+      6: [
+        { code: "CST401", name: "Compiler Design", internal: 46, external: 43, credit: 3 },
+        { code: "CST402", name: "Computer Graphics", internal: 44, external: 41, credit: 3 },
+        { code: "CST403", name: "Distributed Computing", internal: 45, external: 38, credit: 3 },
+        { code: "CST404", name: "Machine Learning", internal: 48, external: 44, credit: 3 },
+      ],
+    };
+
+    const tableBody = document.querySelector("#resultsTable tbody");
+    const semSelect = document.getElementById("semesterSelect");
+    const totalMarksEl = document.getElementById("totalMarks");
+    const avgMarksEl = document.getElementById("avgMarks");
+    const sgpaEl = document.getElementById("sgpa");
+
+    function getGrade(total) {
+      if (total >= 90) return "A+";
+      if (total >= 80) return "A";
+      if (total >= 70) return "B+";
+      if (total >= 60) return "B";
+      if (total >= 50) return "C";
+      return "F";
+    }
+
+    function gradeToPoint(grade) {
+      return { "A+":10, "A":9, "B+":8, "B":7, "C":6, "F":0 }[grade] || 0;
+    }
+
+    function loadResults(sem) {
+      const data = resultsData[sem];
+      tableBody.innerHTML = "";
+      let total = 0, totalCredits = 0, totalWeighted = 0;
+
+      data.forEach((r) => {
+        const totalMarks = r.internal + r.external;
+        const grade = getGrade(totalMarks);
+        const point = gradeToPoint(grade);
+        total += totalMarks;
+        totalCredits += r.credit;
+        totalWeighted += point * r.credit;
+
+        const row = `
+          <tr>
+            <td>${r.code}</td>
+            <td>${r.name}</td>
+            <td>${r.internal}</td>
+            <td>${r.external}</td>
+            <td>${totalMarks}</td>
+            <td class="grade-${grade[0]}">${grade}</td>
+            <td>${r.credit}</td>
+          </tr>`;
+        tableBody.insertAdjacentHTML("beforeend", row);
+      });
+
+      const avg = total / (data.length * 100) * 100;
+      const sgpa = (totalWeighted / totalCredits).toFixed(2);
+
+      totalMarksEl.textContent = total;
+      avgMarksEl.textContent = avg.toFixed(1) + "%";
+      sgpaEl.textContent = sgpa;
+    }
+
+    semSelect.addEventListener("change", () => loadResults(semSelect.value));
+    loadResults(semSelect.value);
+
+    // Export CSV
+    document.getElementById("exportCSV").addEventListener("click", () => {
+      const rows = [["Code","Name","Internal","External","Total","Grade","Credits"]];
+      document.querySelectorAll("#resultsTable tbody tr").forEach(tr => {
+        rows.push(Array.from(tr.children).map(td => td.innerText));
+      });
+      const csv = rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `semester_${semSelect.value}_results.csv`;
+      a.click();
+    });
+
+    // Print
+    document.getElementById("printResult").addEventListener("click", () => window.print());
+
+    // Sorting table
+    function sortTable(n) {
+      const table = document.getElementById("resultsTable");
+      let rows, switching = true, dir = "asc", switchcount = 0;
+      while (switching) {
+        switching = false;
+        rows = table.rows;
+        for (let i = 1; i < (rows.length - 1); i++) {
+          let shouldSwitch = false;
+          let x = rows[i].getElementsByTagName("TD")[n];
+          let y = rows[i + 1].getElementsByTagName("TD")[n];
+          let cmpX = isNaN(x.innerHTML) ? x.innerHTML.toLowerCase() : parseFloat(x.innerHTML);
+          let cmpY = isNaN(y.innerHTML) ? y.innerHTML.toLowerCase() : parseFloat(y.innerHTML);
+          if (dir === "asc" ? cmpX > cmpY : cmpX < cmpY) {
+            shouldSwitch = true; break;
+          }
+        }
+        if (shouldSwitch) {
+          rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+          switching = true;
+          switchcount++;
+        } else {
+          if (switchcount === 0 && dir === "asc") {
+            dir = "desc"; switching = true;
+          }
+        }
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+/* styles.css - ETLab-like attendance demo visual polish */
+:root{
+  --bg:#f4f6f9;
+  --blue:#2f4f8a;
+  --card:#ffffff;
+  --accent:#0aa6ff;
+  --muted:#6b6b6b;
+  --green:#13d69f;
+}
+*{box-sizing:border-box;font-family:Inter, "Segoe UI", Roboto, Arial, sans-serif}
+body{margin:0;background:var(--bg);color:#222}
+.container{display:flex;min-height:100vh}
+.sidebar{width:200px;background:#3b3b3b;color:#eee;padding:20px 12px}
+.sidebar .brand{font-weight:800;font-size:20px;background:#062b46;padding:10px;border-radius:10px;text-align:center;margin-bottom:18px}
+.sidebar nav a{display:block;padding:10px;border-radius:6px;color:#ddd;text-decoration:none;margin-bottom:6px}
+.sidebar nav a.active{background:#505050;color:#fff}
+
+.main{flex:1;padding:18px 26px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.college{color:#444;font-weight:600}
+.user-info{display:flex;gap:18px;align-items:center}
+.student-name{font-size:16px;color:#333}
+.actions button{margin-left:8px;padding:8px 12px;border-radius:8px;border:0;background:#fff;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{background:#e9eef7;padding:10px 14px;border-radius:10px;font-weight:700;color:#244}
+.tab.active{background:linear-gradient(180deg,#375985,#2b4a7b);color:white;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+
+.controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px}
+.left-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.left-controls label{display:flex;flex-direction:column;font-size:13px;color:var(--muted)}
+.left-controls select{margin-top:6px;padding:6px 8px;border-radius:6px;border:1px solid #d0d0d0;min-width:120px}
+
+.legend{display:flex;flex-direction:column;align-items:flex-end}
+.legend-title{font-weight:700;color:#444;margin-bottom:4px}
+.legend-row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 10px;border-radius:6px;font-weight:700;border:1px solid rgba(0,0,0,.08)}
+.chip.present{background:#2ecc71}
+.chip.absent{background:#ff4d4d}
+.chip.leave{background:#fff34d}
+.chip.na{background:#9b9b9b}
+.chip.holiday{background:#fff;border:1px solid #ccc}
+.chip.dutyleave{background:#6f5cff;color:#fff}
+.chip.onduty{background:#e76dd0}
+.chip.suspension{background:#f3b04d}
+.chip.specialleave{background:#f4c2c2}
+
+.card{background:var(--card);padding:12px;border-radius:10px;box-shadow:0 6px 18px rgba(31,41,55,.04);border:1px solid #ececec;margin-bottom:12px}
+
+.config .subject-row{display:flex;gap:8px;margin-bottom:10px}
+.config input{flex:1;padding:8px;border-radius:8px;border:1px solid #d6d6d6}
+.config button{padding:8px 12px;border-radius:8px;border:0;background:var(--blue);color:#fff;cursor:pointer}
+
+.period-controls{display:flex;gap:8px;flex-wrap:wrap}
+.period-controls label{display:flex;flex-direction:column;font-size:13px}
+.period-controls select{padding:6px;border-radius:6px;border:1px solid #d6d6d6;min-width:150px}
+
+.attendance table{width:100%;border-collapse:collapse}
+#attendanceTable thead th{background:linear-gradient(180deg,#3c63a0,#2f4f8a);color:#fff;padding:14px;border-radius:8px;text-align:center}
+#attendanceTable th,#attendanceTable td{border:2px solid #c34b4b;padding:6px}
+#attendanceTable tbody td{height:66px;text-align:center;vertical-align:middle;cursor:pointer}
+.date-col{width:84px;background:#234a7a;color:#fff;border-radius:8px;font-weight:700}
+
+.cell-subject{display:block;font-size:12px;font-weight:800;margin-bottom:6px}
+.cell-status{display:inline-block;padding:6px 8px;border-radius:8px;font-weight:700}
+
+/* status colors */
+.status-na{background:#9b9b9b;color:#111}
+.status-present{background:var(--green);color:#023}
+.status-absent{background:#ff3f3f;color:#300}
+.status-leave{background:#fff34d;color:#222}
+.status-holiday{background:#fff;border:1px solid #ccc;color:#222}
+.status-dutyleave{background:#6f5cff;color:#fff}
+.status-onduty{background:#e76dd0;color:#111}
+.status-suspension{background:#f3b04d;color:#222}
+.status-specialleave{background:#f4c2c2;color:#222}
+
+.analysis-and-subjects{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap}
+.analysis{flex:1;min-width:280px}
+.subject-summary{flex:1;min-width:360px}
+.analysis .stat{margin-bottom:10px}
+.stat-label{font-weight:700;color:#fff;margin-bottom:6px}
+.progress{height:28px;background:linear-gradient(90deg,#2a5fb5,#21508f);border-radius:18px;overflow:hidden;box-shadow:inset 0 2px 5px rgba(0,0,0,.18)}
+.progress-bar{height:100%;width:0;display:flex;align-items:center;justify-content:center;font-weight:800;color:#042;background:linear-gradient(90deg,#06a6ff,#0088ff);border-radius:18px}
+
+/* subject table */
+#subjectTable{width:100%;border-collapse:collapse}
+#subjectTable th,#subjectTable td{padding:10px;border:1px solid #e4e4e4;text-align:center}
+#subjectTable th{background:#fbfbfb}
+
+/* footer */
+.footer{text-align:center;padding:10px;color:var(--muted);margin-top:8px}
+
+/* responsive */
+@media(max-width:1000px){
+  .controls{flex-direction:column;align-items:flex-start}
+  .analysis-and-subjects{flex-direction:column}
+  .sidebar{display:none}
+}

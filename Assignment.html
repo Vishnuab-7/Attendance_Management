@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ETLab • Assignment Submission</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      color: #333;
+    }
+    header {
+      background: linear-gradient(90deg, #0a4c9a, #0073e6);
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .college { font-size: 1.2rem; font-weight: 600; }
+    .student-name { font-size: 1rem; }
+    .container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 1rem;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    h2, h3 { margin-top: 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    th, td {
+      padding: 0.75rem;
+      text-align: center;
+      border-bottom: 1px solid #eee;
+    }
+    th {
+      background: #e9f2ff;
+    }
+    tr:hover { background: #f7faff; }
+    .btn {
+      background: #0073e6;
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 6px;
+      margin: 0.3rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .btn:hover { background: #005bb5; }
+    .status-submitted {
+      color: #2ecc71;
+      font-weight: 600;
+    }
+    .status-pending {
+      color: #e74c3c;
+      font-weight: 600;
+    }
+    .upload-box input[type="file"] {
+      display: none;
+    }
+    .upload-box label {
+      background: #0073e6;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .upload-box label:hover {
+      background: #005bb5;
+    }
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background: #f0f4f9;
+      color: #555;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="college">College of Engineering Perunon</div>
+    <div class="student-name">Assignments for <strong>VISHNU A B</strong></div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>Assignment Submission</h2>
+      <p>Select Subject:</p>
+      <select id="subjectSelect" class="btn">
+        <option value="CST301">Formal Languages & Automata Theory</option>
+        <option value="CST302">Microprocessors and Microcontrollers</option>
+        <option value="CST303">Computer Networks</option>
+        <option value="CST304">System Software</option>
+      </select>
+
+      <table id="assignmentTable">
+        <thead>
+          <tr>
+            <th>Assignment No</th>
+            <th>Title</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Marks</th>
+            <th>File</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>Demo • Assignment Submission Page • Data stored locally</footer>
+
+  <script>
+    // Sample data per subject
+    const assignments = {
+      CST301: [
+        { id: 1, title: "Regular Expressions and FSM", due: "2025-10-25", status: "Pending", marks: "-", file: null },
+        { id: 2, title: "Pushdown Automata", due: "2025-11-05", status: "Submitted", marks: "18/20", file: "pda_assignment.pdf" },
+      ],
+      CST302: [
+        { id: 1, title: "8086 Assembly Programs", due: "2025-10-27", status: "Pending", marks: "-", file: null },
+      ],
+      CST303: [
+        { id: 1, title: "Network Layer Protocols", due: "2025-10-28", status: "Submitted", marks: "20/20", file: "network_assignment.pdf" },
+      ],
+      CST304: [
+        { id: 1, title: "Lex and Yacc Implementation", due: "2025-10-30", status: "Pending", marks: "-", file: null },
+      ],
+    };
+
+    const tableBody = document.querySelector("#assignmentTable tbody");
+    const subjectSelect = document.getElementById("subjectSelect");
+
+    function loadAssignments(subject) {
+      const data = assignments[subject];
+      tableBody.innerHTML = "";
+      data.forEach((a) => {
+        const row = `
+          <tr>
+            <td>${a.id}</td>
+            <td>${a.title}</td>
+            <td>${a.due}</td>
+            <td class="${a.status === "Submitted" ? "status-submitted" : "status-pending"}">${a.status}</td>
+            <td>${a.marks}</td>
+            <td>${a.file ? `<a href="#">${a.file}</a>` : "—"}</td>
+            <td>
+              ${a.status === "Pending"
+                ? `<div class="upload-box">
+                     <input type="file" id="upload-${subject}-${a.id}">
+                     <label for="upload-${subject}-${a.id}">Upload</label>
+                   </div>`
+                : "<span>✔</span>"
+              }
+            </td>
+          </tr>`;
+        tableBody.insertAdjacentHTML("beforeend", row);
+
+        // Add event listener for file upload
+        if (a.status === "Pending") {
+          document.getElementById(`upload-${subject}-${a.id}`).addEventListener("change", (event) => {
+            const file = event.target.files[0];
+            if (file) {
+              a.status = "Submitted";
+              a.file = file.name;
+              a.marks = "Not Evaluated";
+              alert(`✅ ${file.name} uploaded successfully for ${a.title}`);
+              loadAssignments(subject);
+            }
+          });
+        }
+      });
+    }
+
+    subjectSelect.addEventListener("change", () => loadAssignments(subjectSelect.value));
+    loadAssignments(subjectSelect.value);
+  </script>
+</body>
+</html>
